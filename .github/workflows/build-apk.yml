@@ -18,6 +18,15 @@ jobs:
           JAVA_HOME="$JAVA_HOME_17_X64" "$SDKMANAGER" \
             "platforms;android-33" "build-tools;33.0.1" "build-tools;30.0.3" \
             "ndk;21.3.6528147" "cmake;3.22.1"
+      - name: Add AndroidRocker from source
+        run: |
+          git clone -q https://github.com/kongqw/AndroidRocker.git /tmp/rocker
+          git -C /tmp/rocker checkout -q 285969b98e211045f4563402cf285c7865a4f9a3
+          SRC=/tmp/rocker/KqwRockerLibrary/src/main
+          cp -r "$SRC/java/com/kongqw" app/src/main/java/com/
+          cp "$SRC/res/values/attrs.xml" app/src/main/res/values/rocker_attrs.xml
+          sed -i 's/import com.kongqw.rockerlibrary.R;/import com.aof.mcinabox.R;/' app/src/main/java/com/kongqw/rockerlibrary/view/RockerView.java
+          sed -i '/com.github.kongqw:AndroidRocker/d' app/build.gradle
       - name: Build
         run: |
           chmod +x gradlew
